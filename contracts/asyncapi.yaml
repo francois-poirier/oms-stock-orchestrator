@@ -1,0 +1,240 @@
+asyncapi: 3.0.0
+info:
+  title: OMS Stock & Reservation Orchestrator
+  version: 1.0.0
+  description: >-
+    Kafka events consumed and published by the OMS. Schemas evolve backward-compatibly within an eventVersion.
+    The consumed events and all topic names are proposals until their owning teams confirm them.
+defaultContentType: application/json
+channels:
+  payments-events:
+    address: payments.events
+    description: "Partition key: orderId"
+    messages:
+      PaymentConfirmed:
+        $ref: "#/components/messages/PaymentConfirmed"
+      PaymentRejected:
+        $ref: "#/components/messages/PaymentRejected"
+  fulfillment-events:
+    address: fulfillment.events
+    description: "Partition key: orderId"
+    messages:
+      ShortPickReported:
+        $ref: "#/components/messages/ShortPickReported"
+      ShipmentConfirmed:
+        $ref: "#/components/messages/ShipmentConfirmed"
+  inventory-source-events:
+    address: inventory.source.events
+    description: "Partition key: sku:centerId"
+    messages:
+      PhysicalStockUpdated:
+        $ref: "#/components/messages/PhysicalStockUpdated"
+      InventoryAdjusted:
+        $ref: "#/components/messages/InventoryAdjusted"
+  oms-reservation-events:
+    address: oms.reservation.events
+    description: "Partition key: lineId"
+    messages:
+      StockReserved:
+        $ref: "#/components/messages/StockReserved"
+      ReservationConfirmed:
+        $ref: "#/components/messages/ReservationConfirmed"
+      ReservationFulfilled:
+        $ref: "#/components/messages/ReservationFulfilled"
+      StockReleased:
+        $ref: "#/components/messages/StockReleased"
+  oms-order-events:
+    address: oms.order.events
+    description: "Partition key: orderId"
+    messages:
+      OrderReadyForPicking:
+        $ref: "#/components/messages/OrderReadyForPicking"
+      OrderReassigned:
+        $ref: "#/components/messages/OrderReassigned"
+      FulfillmentException:
+        $ref: "#/components/messages/FulfillmentException"
+  oms-stock-events:
+    address: oms.stock.events
+    description: "Partition key: sku:centerId"
+    messages:
+      CycleCountRequested:
+        $ref: "#/components/messages/CycleCountRequested"
+      AtpChanged:
+        $ref: "#/components/messages/AtpChanged"
+operations:
+  receive-payments-events:
+    action: receive
+    channel:
+      $ref: "#/channels/payments-events"
+  receive-fulfillment-events:
+    action: receive
+    channel:
+      $ref: "#/channels/fulfillment-events"
+  receive-inventory-source-events:
+    action: receive
+    channel:
+      $ref: "#/channels/inventory-source-events"
+  send-oms-reservation-events:
+    action: send
+    channel:
+      $ref: "#/channels/oms-reservation-events"
+  send-oms-order-events:
+    action: send
+    channel:
+      $ref: "#/channels/oms-order-events"
+  send-oms-stock-events:
+    action: send
+    channel:
+      $ref: "#/channels/oms-stock-events"
+components:
+  schemas:
+    Envelope:
+      type: object
+      required: [eventId, eventType, eventVersion, payload]
+      properties:
+        eventId: {type: string, format: uuid, description: Deduplication key}
+        eventType: {type: string}
+        eventVersion: {const: 1}
+        occurredAt: {type: string, format: date-time}
+        producer: {type: string}
+        correlationId: {type: [string, "null"]}
+        causationId: {type: [string, "null"]}
+        aggregateType: {type: string}
+        aggregateId: {type: string}
+        payload: {type: object}
+  messages:
+    PaymentConfirmed:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: PaymentConfirmed}
+              payload:
+                $ref: "./events/PaymentConfirmed.v1.json"
+    PaymentRejected:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: PaymentRejected}
+              payload:
+                $ref: "./events/PaymentRejected.v1.json"
+    ShortPickReported:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: ShortPickReported}
+              payload:
+                $ref: "./events/ShortPickReported.v1.json"
+    ShipmentConfirmed:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: ShipmentConfirmed}
+              payload:
+                $ref: "./events/ShipmentConfirmed.v1.json"
+    PhysicalStockUpdated:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: PhysicalStockUpdated}
+              payload:
+                $ref: "./events/PhysicalStockUpdated.v1.json"
+    InventoryAdjusted:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: InventoryAdjusted}
+              payload:
+                $ref: "./events/InventoryAdjusted.v1.json"
+    StockReserved:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: StockReserved}
+              payload:
+                $ref: "./events/StockReserved.v1.json"
+    ReservationConfirmed:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: ReservationConfirmed}
+              payload:
+                $ref: "./events/ReservationConfirmed.v1.json"
+    ReservationFulfilled:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: ReservationFulfilled}
+              payload:
+                $ref: "./events/ReservationFulfilled.v1.json"
+    StockReleased:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: StockReleased}
+              payload:
+                $ref: "./events/StockReleased.v1.json"
+    OrderReadyForPicking:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: OrderReadyForPicking}
+              payload:
+                $ref: "./events/OrderReadyForPicking.v1.json"
+    OrderReassigned:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: OrderReassigned}
+              payload:
+                $ref: "./events/OrderReassigned.v1.json"
+    FulfillmentException:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: FulfillmentException}
+              payload:
+                $ref: "./events/FulfillmentException.v1.json"
+    CycleCountRequested:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: CycleCountRequested}
+              payload:
+                $ref: "./events/CycleCountRequested.v1.json"
+    AtpChanged:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              eventType: {const: AtpChanged}
+              payload:
+                $ref: "./events/AtpChanged.v1.json"

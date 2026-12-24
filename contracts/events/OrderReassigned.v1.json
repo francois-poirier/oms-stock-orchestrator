@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrderReassigned",
+  "description": "Payload of OrderReassigned, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "reservationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "originalCenterId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "newCenterId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "failedLineId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "newLineId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "orderId",
+    "reservationId",
+    "originalCenterId",
+    "newCenterId",
+    "failedLineId",
+    "newLineId",
+    "sku",
+    "quantity"
+  ]
+}

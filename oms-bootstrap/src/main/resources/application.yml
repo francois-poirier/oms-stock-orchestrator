@@ -1,0 +1,105 @@
+spring:
+  application:
+    name: oms-reservation-orchestrator
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/oms}
+    username: ${DB_USERNAME:oms}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # Virtual threads do not add database capacity: the pool is the real concurrency limit.
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      connection-timeout: 2000
+  jdbc:
+    template:
+      query-timeout: 5s
+  transaction:
+    default-timeout: 10s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 250ms
+      connect-timeout: 500ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      concurrency: ${KAFKA_CONCURRENCY:3}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${OAUTH_JWK_SET_URI:http://localhost:9000/oauth2/jwks}
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        # Without PostgreSQL nothing can be served. Redis and Kafka outages only degrade the service.
+        readiness:
+          include: readinessState,db
+
+oms:
+  reservation:
+    soft-ttl: 15m
+    expiry-batch-size: 500
+    idempotency-retention: 24h
+    # Short picks: BLOCK_ALL, MISSING_UNITS, or BY_REMAINING_STOCK, which blocks the whole balance when at most
+    # quarantine-threshold units would remain sellable and only the missing units otherwise.
+    quarantine-policy: BY_REMAINING_STOCK
+    quarantine-threshold: 2
+    # Confirmed reservations without a ShipmentConfirmed event are released and escalated after this time.
+    hard-allocation-ttl: 14d
+    max-resourcing-attempts: 10
+    saga-resume-delay: 1m
+  availability:
+    center-cache-ttl: 30s
+  sourcing:
+    mode: ${SOURCING_MODE:local}
+    base-url: ${SOURCING_URL:http://localhost:8090}
+  scheduling:
+    enabled: true
+    expiry-interval: 30s
+    saga-recovery-interval: 1m
+    allocation-timeout-interval: 1h
+    projection-rebuild-interval: 15m
+  kafka:
+    create-topics: false
+    topics:
+      payments: payments.events
+      fulfillment: fulfillment.events
+      inventory-source: inventory.source.events
+      stock: oms.stock.events
+    retry:
+      attempts: 4
+      delay-ms: 1000
+      max-delay-ms: 30000
+      jitter-ms: 200
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    password: ${DB_PASSWORD:oms}
+oms:
+  kafka:
+    create-topics: true

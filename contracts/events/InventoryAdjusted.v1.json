@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InventoryAdjusted",
+  "description": "Payload of InventoryAdjusted, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "centerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "delta": {
+      "type": "integer"
+    },
+    "releaseQuarantine": {
+      "type": "boolean"
+    },
+    "sourceVersion": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "sku",
+    "centerId",
+    "delta",
+    "sourceVersion"
+  ],
+  "examples": [
+    {
+      "sku": "SKU-001",
+      "centerId": "MADRID-01",
+      "delta": -1,
+      "releaseQuarantine": true,
+      "sourceVersion": 43
+    }
+  ]
+}

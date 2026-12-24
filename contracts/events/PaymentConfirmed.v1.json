@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaymentConfirmed",
+  "description": "Payload of PaymentConfirmed, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "reservationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "paymentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "orderId"
+  ],
+  "examples": [
+    {
+      "orderId": "order-456"
+    },
+    {
+      "orderId": "order-456",
+      "reservationId": "7f8c2f0e-3f0b-4a53-9c1c-0d0a5c1a2b3c",
+      "paymentId": "pay-1"
+    }
+  ]
+}

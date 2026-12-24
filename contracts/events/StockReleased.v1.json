@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StockReleased",
+  "description": "Payload of StockReleased, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "reservationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "lineId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "orderId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "cartId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "centerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "reason": {
+      "enum": [
+        "EXPIRED",
+        "CANCELLED",
+        "PAYMENT_REJECTED",
+        "SHORT_PICK",
+        "ALLOCATION_TIMEOUT"
+      ]
+    }
+  },
+  "required": [
+    "reservationId",
+    "lineId",
+    "sku",
+    "quantity",
+    "centerId",
+    "reason"
+  ]
+}

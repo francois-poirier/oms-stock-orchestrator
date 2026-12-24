@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaymentRejected",
+  "description": "Payload of PaymentRejected, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "reservationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    }
+  },
+  "required": [
+    "orderId"
+  ],
+  "examples": [
+    {
+      "orderId": "order-456"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FulfillmentException",
+  "description": "Payload of FulfillmentException, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "failedCenterId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "reason": {
+      "enum": [
+        "NO_ALTERNATIVE_CENTER",
+        "SOURCING_UNAVAILABLE",
+        "LATE_PAYMENT",
+        "LATE_PAYMENT_OOS",
+        "ALLOCATION_TIMEOUT"
+      ]
+    }
+  },
+  "required": [
+    "orderId",
+    "sku",
+    "quantity",
+    "reason"
+  ]
+}

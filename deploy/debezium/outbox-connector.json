@@ -1,0 +1,31 @@
+{
+  "name": "oms-outbox",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "oms",
+    "database.password": "oms",
+    "database.dbname": "oms",
+    "topic.prefix": "oms-cdc",
+    "slot.name": "oms_outbox",
+    "publication.name": "oms_outbox",
+    "publication.autocreate.mode": "filtered",
+    "table.include.list": "public.outbox_events",
+    "tombstones.on.delete": "false",
+    "skipped.operations": "u,d,t",
+    "heartbeat.interval.ms": "10000",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "transforms": "outbox",
+    "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",
+    "transforms.outbox.table.field.event.id": "event_id",
+    "transforms.outbox.table.field.event.key": "aggregate_id",
+    "transforms.outbox.table.field.event.type": "event_type",
+    "transforms.outbox.table.field.event.payload": "payload",
+    "transforms.outbox.route.by.field": "aggregate_type",
+    "transforms.outbox.route.topic.replacement": "oms.${routedByValue}.events",
+    "transforms.outbox.table.fields.additional.placement": "event_type:header:eventType"
+  }
+}

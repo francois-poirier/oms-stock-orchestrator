@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhysicalStockUpdated",
+  "description": "Payload of PhysicalStockUpdated, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "centerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "physicalQuantity": {
+      "type": "integer"
+    },
+    "safetyStock": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "sourceVersion": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "sku",
+    "centerId",
+    "physicalQuantity",
+    "sourceVersion"
+  ],
+  "examples": [
+    {
+      "sku": "SKU-001",
+      "centerId": "MADRID-01",
+      "physicalQuantity": 10,
+      "safetyStock": 2,
+      "sourceVersion": 41
+    }
+  ]
+}

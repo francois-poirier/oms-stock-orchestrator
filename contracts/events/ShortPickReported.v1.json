@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShortPickReported",
+  "description": "Payload of ShortPickReported, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Units that could not be found."
+    },
+    "centerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "orderId",
+    "sku",
+    "quantity",
+    "centerId"
+  ],
+  "examples": [
+    {
+      "orderId": "order-456",
+      "sku": "SKU-001",
+      "quantity": 1,
+      "centerId": "MADRID-01"
+    }
+  ]
+}

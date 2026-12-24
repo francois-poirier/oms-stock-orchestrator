@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShipmentConfirmed",
+  "description": "Payload of ShipmentConfirmed, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Must equal the reserved quantity of the line."
+    },
+    "centerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "sourceVersion": {
+      "type": "integer",
+      "description": "Ledger version of the goods issue, on the same sequence per SKU and center as the inventory events."
+    }
+  },
+  "required": [
+    "orderId",
+    "sku",
+    "quantity",
+    "centerId",
+    "sourceVersion"
+  ],
+  "examples": [
+    {
+      "orderId": "order-456",
+      "sku": "SKU-001",
+      "quantity": 1,
+      "centerId": "MADRID-01",
+      "sourceVersion": 42
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "consumer": {
+    "name": "oms-stock-orchestrator"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "com.retail.oms.infrastructure.sourcing.SourcingEnginePactTest.understandsTheAnswer(MockServer)",
+        "text": [
+
+        ]
+      },
+      "description": "a request for ranked centers that excludes a failed center",
+      "key": "6c5455e9",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "MADRID-01 and ALMACEN-CENTRAL can fulfill two units of SKU-001"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "country": "ES",
+            "excludedCenterIds": [
+              "BARCELONA-02"
+            ],
+            "items": [
+              {
+                "quantity": 2,
+                "sku": "SKU-001"
+              }
+            ],
+            "orderId": "order-456",
+            "postalCode": "28001"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "X-Correlation-Id": [
+            "corr-1"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.country": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.excludedCenterIds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 0
+                }
+              ]
+            },
+            "$.excludedCenterIds[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.items[*].quantity": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.items[*].sku": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.orderId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.postalCode": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/api/v1/sourcing/candidates"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "candidates": [
+              {
+                "centerId": "MADRID-01"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.candidates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.candidates[*].centerId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "sourcing-engine"
+  }
+}

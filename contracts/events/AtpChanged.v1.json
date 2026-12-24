@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AtpChanged",
+  "description": "Payload of AtpChanged, eventVersion 1.",
+  "type": "object",
+  "properties": {
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "centerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "atp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "version": {
+      "type": "integer"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "sku",
+    "centerId",
+    "atp",
+    "version",
+    "updatedAt"
+  ]
+}
