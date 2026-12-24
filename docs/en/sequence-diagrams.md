@@ -171,7 +171,7 @@ sequenceDiagram
         OMS->>DB: saga to RESERVED, INSERT outbox (ReservationConfirmed, OrderReadyForPicking), COMMIT
     else Every line is CANCELLED
         OMS->>DB: INSERT outbox (FulfillmentException LATE_PAYMENT)
-        Note over OMS: nothing is reserved; someone decides the refund
+        Note over OMS: nothing is reserved, someone decides the refund
     end
 
     alt No center has stock
