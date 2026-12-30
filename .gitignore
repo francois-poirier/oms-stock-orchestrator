@@ -4,6 +4,8 @@
 *.iml
 *.ipr
 out/
+# "out" is also a source package (application.port.out).
+!**/src/**/out/
 
 # macOS
 .DS_Store

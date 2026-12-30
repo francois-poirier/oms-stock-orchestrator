@@ -101,7 +101,7 @@ were not repeated in this manual run.
 
 - Partial allocation and split fulfillment.
 - Cleanup of the `outbox_events`, `processed_events` and `idempotency_keys` tables.
-- Kubernetes manifests, the CI pipeline, OpenAPI documentation and load tests.
+- Kubernetes manifests, OpenAPI documentation and load tests.
 - Schema Registry and Pact Broker integration, and provider-side pact verification.
 - Rate limiting and request-size limits, which are assumed to be in the API gateway.
 - Failure injection for Kafka outages, CDC pauses, database failover and pod termination.
