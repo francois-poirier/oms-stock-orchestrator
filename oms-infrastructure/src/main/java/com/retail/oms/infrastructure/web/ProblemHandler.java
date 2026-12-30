@@ -8,6 +8,7 @@ import com.retail.oms.domain.exception.InsufficientStockException;
 import com.retail.oms.domain.exception.InvalidValueException;
 import com.retail.oms.domain.exception.ReservationNotFoundException;
 import com.retail.oms.domain.exception.UnknownSkuException;
+import io.github.resilience4j.bulkhead.BulkheadFullException;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,6 +91,15 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
     @Nullable ResponseEntity<Object> handleTransient(Exception e, WebRequest request) {
         log.warn("Dependency unavailable", e);
         return respond(e, Problem.UNAVAILABLE, "A dependency did not respond. Please retry.", request);
+    }
+
+    /** Expected under overload, so not logged: a log line per rejection would add to the load. */
+    @ExceptionHandler
+    @Nullable ResponseEntity<Object> handle(BulkheadFullException e, WebRequest request) {
+        var headers = new HttpHeaders();
+        headers.set(HttpHeaders.RETRY_AFTER, "1");
+        return handleExceptionInternal(e, Problem.UNAVAILABLE.detail("Too many reservations in progress. Please retry."),
+                headers, Problem.UNAVAILABLE.status, request);
     }
 
     @ExceptionHandler

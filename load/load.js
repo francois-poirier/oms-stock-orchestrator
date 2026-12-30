@@ -10,6 +10,7 @@ const DURATION = __ENV.DURATION || '30s';
 
 const unexpected = new Counter('unexpected_responses');
 const soldOut = new Counter('sold_out');
+const rejected = new Counter('rejected');
 
 function scenario(fn, rate) {
   return { executor: 'constant-arrival-rate', exec: fn, rate, timeUnit: '1s', duration: DURATION,
@@ -47,7 +48,9 @@ export function reserve() {
     cartId: id, orderId: id, items: [{ sku: hot ? 'HOT' : sku(), quantity: 1 }],
     destination: { country: 'ES', postalCode: '28001' },
   }), { headers: { 'Content-Type': 'application/json', 'Idempotency-Key': id }, tags: { name: 'reserve' } });
-  if (hot && response.status === 409) {
+  if (response.status === 503 && response.headers['Retry-After']) {
+    rejected.add(1);
+  } else if (hot && response.status === 409) {
     soldOut.add(1);
   } else {
     expect(response, 201);
@@ -63,6 +66,7 @@ export function handleSummary(data) {
       + ` availability_ms=${ms(trend('http_req_duration{name:availability}'))}`
       + ` requests_per_s=${data.metrics.http_reqs.values.rate.toFixed(0)}`
       + ` unexpected=${count('unexpected_responses')} sold_out=${count('sold_out')}`
+      + ` rejected=${count('rejected')}`
       + ` dropped=${count('dropped_iterations')}\n`,
   };
 }

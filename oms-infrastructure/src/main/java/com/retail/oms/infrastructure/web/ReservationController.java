@@ -9,6 +9,7 @@ import com.retail.oms.domain.model.ReservationGroupId;
 import com.retail.oms.domain.model.Sku;
 import com.retail.oms.infrastructure.web.ReservationDtos.CreateRequest;
 import com.retail.oms.infrastructure.web.ReservationDtos.ReservationResponse;
+import io.github.resilience4j.bulkhead.Bulkhead;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -33,15 +34,17 @@ class ReservationController {
     private final CreateReservationUseCase createReservation;
     private final GetReservationUseCase getReservation;
     private final CancelReservationUseCase cancelReservation;
+    private final Bulkhead admission;
 
     ReservationController(CreateReservationUseCase createReservation, GetReservationUseCase getReservation,
-                          CancelReservationUseCase cancelReservation) {
+                          CancelReservationUseCase cancelReservation, Bulkhead reservationBulkhead) {
+        this.admission = reservationBulkhead;
         this.createReservation = createReservation;
         this.getReservation = getReservation;
         this.cancelReservation = cancelReservation;
     }
 
-    /** 201 for a new reservation, 200 when an identical request is repeated. */
+    /** 201 for a new reservation, 200 when an identical request is repeated, 503 when too many are in flight. */
     @PostMapping
     ResponseEntity<ReservationResponse> create(
             @RequestHeader(IDEMPOTENCY_KEY) @NotBlank @Size(max = 200) String idempotencyKey,
@@ -50,8 +53,9 @@ class ReservationController {
         var lines = request.items().stream()
                 .map(i -> new CreateReservationUseCase.Line(new Sku(i.sku()), new Quantity(i.quantity()))).toList();
         var destination = new Destination(request.destination().country(), request.destination().postalCode());
-        var result = createReservation.create(new CreateReservationUseCase.Command(idempotencyKey, request.orderId(),
-                request.cartId(), lines, destination, correlationId));
+        var command = new CreateReservationUseCase.Command(idempotencyKey, request.orderId(), request.cartId(), lines,
+                destination, correlationId);
+        var result = admission.executeSupplier(() -> createReservation.create(command));
         var body = ReservationResponse.of(result.group());
         return result.replayed() ? ResponseEntity.ok(body)
                 : ResponseEntity.created(URI.create("/api/v1/reservations/" + body.reservationId())).body(body);
