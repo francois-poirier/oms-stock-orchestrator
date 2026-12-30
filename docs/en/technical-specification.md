@@ -267,7 +267,23 @@ Failures are classified:
 - **Retriable:** timeouts, connection failures, transient database errors, unavailable dependencies.
 - **Non-retriable:** malformed JSON, missing fields, unsupported `eventVersion`, impossible states.
 
-Replaying dead letters is a manual, authorized operation. Replay tooling is not yet built.
+Replaying dead letters is a manual, authorized operation. `{topic}` is the source topic, such as `payments.events`:
+
+```text
+GET  /actuator/deadletters                      # retained dead letters per source topic (oms:operate)
+GET  /actuator/deadletters/{topic}?limit=20     # records, causes and payloads; also ?fromOffset= (oms:operate)
+POST /actuator/deadletters/{topic}              # replay, at most 100 records (oms:replay)
+     {"partition": 0, "offset": 12, "count": 1}
+```
+
+- A replay runs the listener of the source topic inside the service. Nothing is published to Kafka, so other consumers
+  of a shared topic do not receive the event again.
+- A batch is replayed in offset order and stops at the first failure. The record stays on the dead-letter topic.
+- `PROCESSED` means that the listener raised no error, not that state changed: duplicates and stale inventory versions
+  are ignored as on redelivery. An `InventoryAdjusted` older than the current source version therefore has no effect.
+- Check that an old event still applies before replaying it: a `PaymentRejected` without a `reservationId` acts on the
+  latest SOFT reservation of the order.
+- Each replay is logged with the token subject and counted in `oms.events.dead_letter_replays`.
 
 ### 8.4 Event envelope and versions
 
@@ -364,7 +380,7 @@ The contract is checked by a Pact test (`contracts/pacts`). It is a proposal unt
 ## 13. Security
 
 - OAuth 2.0 resource server with JWT validation (`spring.security.oauth2.resourceserver`).
-- Scopes: `reservations:write` (create), `reservations:cancel` (cancel), `oms:operate` (actuator endpoints).
+- Scopes: `reservations:write` (create), `reservations:cancel` (cancel), `oms:operate` (actuator endpoints), `oms:replay` (dead-letter replay).
 - The `local` profile disables authentication. It must never run outside a developer machine.
 - Kafka ACLs per producer and consumer, Redis authentication, and least-privilege database users are platform
   requirements, not configured by this application.

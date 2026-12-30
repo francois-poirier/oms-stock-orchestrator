@@ -268,7 +268,24 @@ Los fallos se clasifican así:
 - **Reintentables:** timeouts, fallos de conexión, errores transitorios de base de datos, dependencias no disponibles.
 - **No reintentables:** JSON malformado, campos obligatorios ausentes, `eventVersion` no soportada, estados imposibles.
 
-La reproducción de mensajes fallidos es una operación manual y autorizada. Las herramientas para ello aún no están construidas.
+La reproducción de mensajes fallidos es una operación manual y autorizada. `{topic}` es el topic de origen, por ejemplo `payments.events`:
+
+```text
+GET  /actuator/deadletters                      # mensajes retenidos por topic de origen (oms:operate)
+GET  /actuator/deadletters/{topic}?limit=20     # registros, causas y contenido; admite ?fromOffset= (oms:operate)
+POST /actuator/deadletters/{topic}              # reproducir, máximo 100 registros (oms:replay)
+     {"partition": 0, "offset": 12, "count": 1}
+```
+
+- La reproducción ejecuta el listener del topic de origen dentro del servicio. No se publica nada en Kafka, así que los
+  demás consumidores de un topic compartido no reciben el evento otra vez.
+- Un lote se reproduce en orden de offset y se detiene en el primer fallo. El registro permanece en el dead-letter topic.
+- `PROCESSED` significa que el listener no dio error, no que haya cambiado el estado: los duplicados y las versiones de
+  inventario obsoletas se ignoran igual que en una reentrega. Un `InventoryAdjusted` anterior a la versión actual de la
+  fuente no tiene efecto.
+- Antes de reproducir un evento antiguo, comprueba que siga siendo aplicable: un `PaymentRejected` sin `reservationId`
+  actúa sobre la última reserva SOFT del pedido.
+- Cada reproducción se registra en el log con el sujeto del token y se cuenta en `oms.events.dead_letter_replays`.
 
 ### 8.4 Envoltorio y versiones de eventos
 
@@ -366,7 +383,7 @@ El contrato lo verifica una prueba Pact (`contracts/pacts`). Es una propuesta ha
 ## 13. Seguridad
 
 - Servidor de recursos OAuth 2.0 con validación de JWT (`spring.security.oauth2.resourceserver`).
-- Ámbitos: `reservations:write` (crear), `reservations:cancel` (cancelar), `oms:operate` (endpoints de actuator).
+- Ámbitos: `reservations:write` (crear), `reservations:cancel` (cancelar), `oms:operate` (endpoints de actuator), `oms:replay` (reproducción de mensajes fallidos).
 - El perfil `local` desactiva la autenticación. Nunca debe ejecutarse fuera del equipo de un desarrollador.
 - Las ACL de Kafka por productor y consumidor, la autenticación de Redis y los usuarios de base de datos con mínimo privilegio son
   requisitos de la plataforma, no están configurados en esta aplicación.

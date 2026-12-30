@@ -46,7 +46,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,metrics
+        include: health,metrics,deadletters
   endpoint:
     health:
       probes:
