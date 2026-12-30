@@ -60,7 +60,8 @@ class DatabaseOutageIT extends IntegrationTest {
             blocker.setAutoCommit(false);
             blocker.createStatement().execute("SELECT 1 FROM stock_reservations FOR UPDATE");
             kafka.send("payments.events", "db-kill", payment("db-kill")).join();
-            await().atMost(Duration.ofSeconds(30)).pollInterval(Duration.ofMillis(100)).until(() -> count("""
+            // The pool may still be replacing the connections lost in the other test, so failed attempts are retried.
+            await().atMost(Duration.ofSeconds(30)).pollInterval(Duration.ofMillis(100)).ignoreExceptions().until(() -> count("""
                     SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
                     WHERE wait_event_type = 'Lock' AND datname = current_database()""") == 1);
             blocker.rollback();
