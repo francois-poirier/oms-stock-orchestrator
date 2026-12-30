@@ -115,7 +115,7 @@ class EventFlowIT extends IntegrationTest {
         var group = reserve("sp-2", "A", 1);
         pay("sp-2");
         awaitStatus(group, "HARD");
-        ((FaultySourcing) sourcing).failuresLeft.set(4);
+        ((FaultySourcing) sourcing).failuresLeft.set(7);
         var eventId = UUID.randomUUID();
         send("fulfillment.events", "sp-2", shortPick(eventId, "sp-2"));
         assertThat(deadLetter("fulfillment.events-dlt", eventId.toString())).isNotNull();
@@ -190,6 +190,19 @@ class EventFlowIT extends IntegrationTest {
         send("payments.events", "x", broken);
         assertThat(deadLetter("payments.events-dlt", broken)).isNotNull();
         assertThat(records("payments.events-retry-0", Duration.ofSeconds(1))).noneMatch(r -> r.value().contains(broken));
+    }
+
+    /** Production topics are provisioned in advance, so their names must not depend on the delays. */
+    @Test
+    void everyRetryAttemptHasItsOwnTopic() {
+        Map<String, Object> config = Map.of("bootstrap.servers", broker.getBootstrapServers());
+        try (var consumer = new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), new StringDeserializer())
+                .createConsumer()) {
+            assertThat(consumer.listTopics().keySet().stream().filter(t -> t.startsWith("payments.events-")))
+                    .containsExactlyInAnyOrder("payments.events-retry-0", "payments.events-retry-1",
+                            "payments.events-retry-2", "payments.events-retry-3", "payments.events-retry-4",
+                            "payments.events-retry-5", "payments.events-dlt");
+        }
     }
 
     @Test
