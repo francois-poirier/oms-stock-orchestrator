@@ -496,6 +496,9 @@ Ils s'exécutent contre PostgreSQL 17, Kafka 4.1 et Redis 7 réels, avec Testcon
 | `ReservationApiIT` | Contrat REST, codes de statut, format des problèmes, répétitions, scopes, validation. |
 | `ConcurrencyIT` | Une unité face à 100 acheteurs ; un SKU très demandé entre centres ; requêtes identiques simultanées ; checkouts multi-lignes dans l'ordre inverse ; paiement face à l'expiration ; annulation face au paiement ; plusieurs workers d'expiration ; manquants en double ; corrections de stock en concurrence avec les réservations. |
 | `EventFlowIT` | Paiements redélivrés ; rejets ; manquants avec topics de nouvelle tentative ; une saga terminée par la tâche de reprise ; ordre de l'inventaire ; messages en échec ; enveloppes d'outbox ; expédition dans n'importe quel ordre. |
+| `KafkaOutageIT` | Réservations et readiness pendant que le broker est figé ; les consommateurs reprennent. |
+| `DatabaseOutageIT` | Une base muette donne 503 en un temps borné ; une connexion coupée en pleine transaction prend effet une seule fois. |
+| `CdcOutageIT` | Les événements écrits puis purgés pendant la pause de Debezium sont tout de même publiés. |
 | `QuarantineIT` | Chaque politique et seuil de quarantaine, contre le SQL. |
 | `AvailabilityIT` | Reconstruction et classement de la projection ; projection alimentée par Kafka ; ordre des versions ; panne de Redis. |
 | `MaintenanceJobsIT` | Comportement du verrou de cluster des tâches d'expiration et de délai maximal. |

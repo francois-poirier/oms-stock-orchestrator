@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.RequestAttributes;
@@ -84,7 +85,8 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler({TransientFailureException.class, TransientDataAccessException.class,
-            DataAccessResourceFailureException.class, CannotCreateTransactionException.class})
+            DataAccessResourceFailureException.class, CannotCreateTransactionException.class,
+            TransactionSystemException.class})
     @Nullable ResponseEntity<Object> handleTransient(Exception e, WebRequest request) {
         log.warn("Dependency unavailable", e);
         return respond(e, Problem.UNAVAILABLE, "A dependency did not respond. Please retry.", request);

@@ -6,22 +6,30 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.Network;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @TestConfiguration(proxyBeanMethods = false)
 class ContainersConfiguration {
 
+    /** Lets containers added by a test, such as Debezium, reach the database and the broker. */
     @Bean
-    @ServiceConnection
-    PostgreSQLContainer postgres() {
-        return new PostgreSQLContainer("postgres:17");
+    Network network() {
+        return Network.newNetwork();
     }
 
     @Bean
     @ServiceConnection
-    KafkaContainer kafka() {
-        return new KafkaContainer("apache/kafka:4.1.1");
+    PostgreSQLContainer postgres(Network network) {
+        return new PostgreSQLContainer("postgres:17").withNetwork(network).withNetworkAliases("postgres")
+                .withCommand("postgres", "-c", "wal_level=logical", "-c", "fsync=off");
+    }
+
+    @Bean
+    @ServiceConnection
+    KafkaContainer kafka(Network network) {
+        return new KafkaContainer("apache/kafka:4.1.1").withNetwork(network).withListener("kafka:19092");
     }
 
     @Bean

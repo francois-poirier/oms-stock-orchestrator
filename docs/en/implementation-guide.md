@@ -103,4 +103,4 @@ were not repeated in this manual run.
 - Kubernetes manifests, OpenAPI documentation and load tests.
 - Schema Registry and Pact Broker integration, and provider-side pact verification.
 - Rate limiting and request-size limits, which are assumed to be in the API gateway.
-- Failure injection for Kafka outages, CDC pauses, database failover and pod termination.
+- Failure injection for pod termination and for a real database failover to a replica.

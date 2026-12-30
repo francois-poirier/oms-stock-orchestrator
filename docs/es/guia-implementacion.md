@@ -103,4 +103,4 @@ no se repitieron en esta prueba manual.
 - Manifiestos de Kubernetes, documentación OpenAPI y pruebas de carga.
 - Integración con Schema Registry y Pact Broker, y verificación del contrato en el proveedor.
 - Límites de tasa y de tamaño de petición, que se supone que aplica el API gateway.
-- Inyección de fallos para caídas de Kafka, pausas de CDC, conmutación de base de datos y terminación de pods.
+- Inyección de fallos para la terminación de pods y para una conmutación real de base de datos a una réplica.
