@@ -192,6 +192,19 @@ class EventFlowIT extends IntegrationTest {
         assertThat(records("payments.events-retry-0", Duration.ofSeconds(1))).noneMatch(r -> r.value().contains(broken));
     }
 
+    /** Production topics are provisioned in advance, so their names must not depend on the delays. */
+    @Test
+    void everyRetryAttemptHasItsOwnTopic() {
+        Map<String, Object> config = Map.of("bootstrap.servers", broker.getBootstrapServers());
+        try (var consumer = new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), new StringDeserializer())
+                .createConsumer()) {
+            assertThat(consumer.listTopics().keySet().stream().filter(t -> t.startsWith("payments.events-")))
+                    .containsExactlyInAnyOrder("payments.events-retry-0", "payments.events-retry-1",
+                            "payments.events-retry-2", "payments.events-retry-3", "payments.events-retry-4",
+                            "payments.events-retry-5", "payments.events-dlt");
+        }
+    }
+
     @Test
     void theOutboxStoresACompleteEnvelopeAndRefusesToWriteOutsideATransaction() {
         stock("A", MADRID, 5);
