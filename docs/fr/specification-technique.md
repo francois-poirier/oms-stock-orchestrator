@@ -441,7 +441,7 @@ du pool de base de données ; retard de la projection Redis.
 
 ## 16. Performance et capacité
 
-Objectifs à valider par des tests de charge (pas encore mesurés) :
+Objectifs à valider par des tests de charge (premières mesures, sur une seule machine de développement, dans `load/README.md`) :
 
 | Objectif | Valeur initiale |
 |---|---|

@@ -440,7 +440,7 @@ pendientes; fallos de sourcing; agotamiento del pool de base de datos; retraso d
 
 ## 16. Rendimiento y capacidad
 
-Objetivos que deben validarse con pruebas de carga (aún no medidos):
+Objetivos que deben validarse con pruebas de carga (primeras medidas, en una sola máquina de desarrollo, en `load/README.md`):
 
 | Objetivo | Valor inicial |
 |---|---|

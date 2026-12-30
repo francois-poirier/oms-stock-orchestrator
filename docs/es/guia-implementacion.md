@@ -100,7 +100,8 @@ no se repitieron en esta prueba manual.
 ## No implementado
 
 - Asignación parcial y envío dividido.
-- Manifiestos de Kubernetes, documentación OpenAPI y pruebas de carga.
+- Manifiestos de Kubernetes, documentación OpenAPI.
+- La corrección del colapso de reservas bajo carga descrito en `load/README.md`.
 - Integración con Schema Registry y Pact Broker, y verificación del contrato en el proveedor.
 - Límites de tasa y de tamaño de petición, que se supone que aplica el API gateway.
 - Inyección de fallos para la terminación de pods y para una conmutación real de base de datos a una réplica.

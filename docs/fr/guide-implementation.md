@@ -100,7 +100,8 @@ n'ont pas été rejoués dans cette exécution manuelle.
 ## Non implémenté
 
 - Allocation partielle et expédition fractionnée.
-- Manifestes Kubernetes, documentation OpenAPI et tests de charge.
+- Manifestes Kubernetes, documentation OpenAPI.
+- La correction de l'effondrement des réservations sous charge décrit dans `load/README.md`.
 - Intégration avec Schema Registry et Pact Broker, et vérification du contrat côté fournisseur.
 - Limites de débit et de taille des requêtes, supposées appliquées par la passerelle API.
 - Injection de pannes pour l'arrêt de pods et pour un basculement réel de la base de données vers un réplica.
