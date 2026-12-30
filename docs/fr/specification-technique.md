@@ -527,7 +527,8 @@ Pas encore implémenté : panne de Kafka, pause de CDC, bascule de base de donn�
 Le pipeline exécute, dans l'ordre : compilation avec Java 25 ; NullAway ; tests unitaires ; tests d'architecture ; tests d'intégration ;
 tests de contrat ; analyse statique ; analyse des vulnérabilités des dépendances et des images ; validation des migrations ;
 contrôle de régression de performance sur les chemins d'allocation ; validation des manifestes de déploiement.
-Dans ce dépôt, seules les cinq premières sont configurées.
+Dans ce dépôt, seules les six premières sont configurées, dans
+`.github/workflows/ci.yml` ; les tests de contrat couvrent les schémas d'événements et le côté consommateur du Pact.
 
 ## 21. Exploitation
 
