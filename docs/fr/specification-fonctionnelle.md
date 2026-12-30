@@ -221,7 +221,7 @@ les nouvelles, *(nouveau)*.
 - **FR-EVT-003** Un événement et ses changements métier sont traités dans une même transaction locale.
 - **FR-EVT-004** Les échecs réessayables utilisent des topics de nouvelle tentative non bloquants, avec backoff exponentiel et gigue.
 - **FR-EVT-005** Les événements épuisés ou invalides vont vers un topic de messages en échec.
-- **FR-EVT-006** Les opérateurs peuvent inspecter les messages en échec. *(Les outils de rejeu ne sont pas encore construits.)*
+- **FR-EVT-006** Les opérateurs peuvent inspecter et rejouer les messages en échec.
 - **FR-EVT-007** Les événements d'un même agrégat utilisent une clé de partition stable.
 - **FR-EVT-008** Les consommateurs tolèrent la livraison en double.
 - **FR-EVT-009** Les schémas d'événements sont versionnés et compatibles ascendant (voir la section 8.4 de la spécification technique).

@@ -218,7 +218,7 @@ Requirement IDs are stable. Requirements that changed during implementation are 
 - **FR-EVT-003** An event and its business changes are handled in one local transaction.
 - **FR-EVT-004** Retriable failures use non-blocking retry topics with exponential backoff and jitter.
 - **FR-EVT-005** Exhausted or invalid events go to a dead-letter topic.
-- **FR-EVT-006** Operators can inspect dead letters. *(Replay tooling is not yet built.)*
+- **FR-EVT-006** Operators can inspect and replay dead letters.
 - **FR-EVT-007** Events of the same aggregate use a stable partition key.
 - **FR-EVT-008** Consumers tolerate duplicate delivery.
 - **FR-EVT-009** Event schemas are versioned and backward-compatible (see section 9 of the technical specification).
