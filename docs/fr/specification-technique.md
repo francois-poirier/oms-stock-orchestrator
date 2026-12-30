@@ -269,7 +269,24 @@ Les échecs sont classés ainsi :
 - **Réessayables :** timeouts, erreurs de connexion, erreurs transitoires de base de données, dépendances indisponibles.
 - **Non réessayables :** JSON mal formé, champs obligatoires absents, `eventVersion` non prise en charge, états impossibles.
 
-Le rejeu des messages en échec est une opération manuelle et autorisée. Les outils pour cela ne sont pas encore construits.
+Le rejeu des messages en échec est une opération manuelle et autorisée. `{topic}` est le topic d'origine, par exemple `payments.events` :
+
+```text
+GET  /actuator/deadletters                      # messages conservés par topic d'origine (oms:operate)
+GET  /actuator/deadletters/{topic}?limit=20     # enregistrements, causes et contenu ; accepte ?fromOffset= (oms:operate)
+POST /actuator/deadletters/{topic}              # rejouer, 100 enregistrements au plus (oms:replay)
+     {"partition": 0, "offset": 12, "count": 1}
+```
+
+- Le rejeu exécute le listener du topic d'origine à l'intérieur du service. Rien n'est publié dans Kafka : les autres
+  consommateurs d'un topic partagé ne reçoivent donc pas l'événement une seconde fois.
+- Un lot est rejoué dans l'ordre des offsets et s'arrête au premier échec. L'enregistrement reste dans le dead-letter topic.
+- `PROCESSED` signifie que le listener n'a levé aucune erreur, pas que l'état a changé : les doublons et les versions de
+  stock périmées sont ignorés comme lors d'une redistribution. Un `InventoryAdjusted` antérieur à la version actuelle de
+  la source est donc sans effet.
+- Avant de rejouer un ancien événement, vérifiez qu'il s'applique encore : un `PaymentRejected` sans `reservationId`
+  agit sur la dernière réservation SOFT de la commande.
+- Chaque rejeu est journalisé avec le sujet du jeton et compté dans `oms.events.dead_letter_replays`.
 
 ### 8.4 Enveloppe et versions des événements
 
@@ -367,7 +384,7 @@ Le contrat est vérifié par un test Pact (`contracts/pacts`). C'est une proposi
 ## 13. Sécurité
 
 - Serveur de ressources OAuth 2.0 avec validation des JWT (`spring.security.oauth2.resourceserver`).
-- Scopes : `reservations:write` (création), `reservations:cancel` (annulation), `oms:operate` (endpoints d'actuator).
+- Scopes : `reservations:write` (création), `reservations:cancel` (annulation), `oms:operate` (endpoints d'actuator), `oms:replay` (rejeu des messages en échec).
 - Le profil `local` désactive l'authentification. Il ne doit jamais être exécuté en dehors du poste d'un développeur.
 - Les ACL Kafka par producteur et consommateur, l'authentification Redis et les utilisateurs de base de données à privilèges minimaux
   sont des exigences de la plateforme, non configurées dans cette application.
