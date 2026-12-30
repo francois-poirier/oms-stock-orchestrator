@@ -435,7 +435,7 @@ timeouts; pending sagas growing; sourcing failures; database pool exhaustion; Re
 
 ## 16. Performance and capacity
 
-Targets to validate with load tests (not yet measured):
+Targets to validate with load tests. First measurements, on a single developer machine, are in `load/README.md`:
 
 | Target | Initial value |
 |---|---|

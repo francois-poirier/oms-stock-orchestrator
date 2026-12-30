@@ -100,7 +100,8 @@ were not repeated in this manual run.
 ## Not implemented
 
 - Partial allocation and split fulfillment.
-- Kubernetes manifests, OpenAPI documentation and load tests.
+- Kubernetes manifests, OpenAPI documentation.
+- A fix for the reservation collapse under load described in `load/README.md`.
 - Schema Registry and Pact Broker integration, and provider-side pact verification.
 - Rate limiting and request-size limits, which are assumed to be in the API gateway.
 - Failure injection for pod termination and for a real database failover to a replica.
