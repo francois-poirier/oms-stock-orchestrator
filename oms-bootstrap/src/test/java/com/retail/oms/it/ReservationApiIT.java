@@ -1,9 +1,11 @@
 package com.retail.oms.it;
 
+import io.github.resilience4j.bulkhead.Bulkhead;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.ResultActions;
@@ -43,6 +45,29 @@ class ReservationApiIT extends IntegrationTest {
     private ResultActions create(String key, String body) throws Exception {
         return mvc.perform(post("/api/v1/reservations").with(CHANNEL).header("Idempotency-Key", key)
                 .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    @Autowired
+    private Bulkhead admission;
+
+    @Test
+    void rejectsReservationsBeyondTheConcurrencyLimitAndAcceptsThemAfterwards() throws Exception {
+        int permits = 0;
+        while (admission.tryAcquirePermission()) {
+            permits++;
+        }
+        try {
+            create("busy", body(item("SKU-001", 1)))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string("Retry-After", "1"))
+                    .andExpect(jsonPath("$.code").value("OMS_SYS_001"));
+            assertThat(reserved("SKU-001", MADRID)).isZero();
+        } finally {
+            for (int i = 0; i < permits; i++) {
+                admission.onComplete();
+            }
+        }
+        create("busy", body(item("SKU-001", 1))).andExpect(status().isCreated());
     }
 
     @Test

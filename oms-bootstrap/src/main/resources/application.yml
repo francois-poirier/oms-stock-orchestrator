@@ -78,6 +78,12 @@ oms:
     saga-resume-delay: 1m
   availability:
     center-cache-ttl: 30s
+  web:
+    reservations:
+      # Keep below the database pool size, leaving connections for consumers, reads and jobs. Per instance.
+      max-concurrent: ${RESERVATION_MAX_CONCURRENT:16}
+      # How long an excess request may wait for a turn before it is rejected with 503.
+      max-wait: 200ms
   sourcing:
     mode: ${SOURCING_MODE:local}
     base-url: ${SOURCING_URL:http://localhost:8090}
