@@ -16,6 +16,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /** Runs the whole application against real PostgreSQL, Kafka and Redis. Subclasses share one context. */
 @SpringBootTest(properties = {
@@ -56,7 +58,9 @@ public abstract class IntegrationTest {
         jdbc.sql("""
                 TRUNCATE fulfillment_centers, inventory_stock, fulfillment_sagas, late_payment_sagas, stock_reservations, outbox_events,
                     processed_events, idempotency_keys""").update();
-        redis.delete(redis.keys("oms:atp:*"));
+        // The first connection can miss the short production timeouts while every consumer is still starting.
+        await().atMost(Duration.ofSeconds(30)).ignoreExceptions()
+                .untilAsserted(() -> redis.delete(redis.keys("oms:atp:*")));
         ((FaultySourcing) sourcing).failuresLeft.set(0);
         jdbc.sql("""
                 INSERT INTO fulfillment_centers (center_id, fulfillment_type, country, postal_code)
