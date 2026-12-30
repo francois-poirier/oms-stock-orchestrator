@@ -101,7 +101,7 @@ no se repitieron en esta prueba manual.
 
 - Asignación parcial y envío dividido.
 - Limpieza de las tablas `outbox_events`, `processed_events` e `idempotency_keys`.
-- Manifiestos de Kubernetes, pipeline de CI, documentación OpenAPI y pruebas de carga.
+- Manifiestos de Kubernetes, documentación OpenAPI y pruebas de carga.
 - Integración con Schema Registry y Pact Broker, y verificación del contrato en el proveedor.
 - Límites de tasa y de tamaño de petición, que se supone que aplica el API gateway.
 - Inyección de fallos para caídas de Kafka, pausas de CDC, conmutación de base de datos y terminación de pods.

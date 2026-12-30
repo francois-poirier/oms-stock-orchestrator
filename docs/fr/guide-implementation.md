@@ -101,7 +101,7 @@ n'ont pas été rejoués dans cette exécution manuelle.
 
 - Allocation partielle et expédition fractionnée.
 - Nettoyage des tables `outbox_events`, `processed_events` et `idempotency_keys`.
-- Manifestes Kubernetes, pipeline CI, documentation OpenAPI et tests de charge.
+- Manifestes Kubernetes, documentation OpenAPI et tests de charge.
 - Intégration avec Schema Registry et Pact Broker, et vérification du contrat côté fournisseur.
 - Limites de débit et de taille des requêtes, supposées appliquées par la passerelle API.
 - Injection de pannes pour les arrêts de Kafka, les pauses de CDC, les bascules de base de données et les arrêts de pods.

@@ -520,7 +520,8 @@ Not yet implemented: Kafka outage, CDC pause, database failover, pod termination
 
 The pipeline runs, in order: compilation with Java 25; NullAway; unit tests; architecture tests; integration tests; contract
 tests; static analysis; dependency and container vulnerability scanning; migration validation; performance regression
-checks on allocation paths; deployment manifest validation. Only the first five are configured in this repository.
+checks on allocation paths; deployment manifest validation. Only the first six are configured in this repository, in
+`.github/workflows/ci.yml`; contract tests cover the event schemas and the consumer side of the Pact.
 
 ## 21. Operations
 
