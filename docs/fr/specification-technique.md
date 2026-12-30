@@ -258,7 +258,8 @@ Le système ne revendique pas une livraison exactement une fois de bout en bout.
 
 `@NonBlockingRetry` entoure chaque listener :
 
-- jusqu'à 4 tentatives (`oms.kafka.retry.attempts`), avec backoff exponentiel de 1 s à 30 s et gigue ;
+- jusqu'à 7 tentatives (`oms.kafka.retry.attempts`), avec backoff exponentiel de 1 s à 30 s et gigue, environ une minute au total ;
+- chaque topic d'origine a donc besoin des topics de nouvelle tentative `-retry-0` à `-retry-5` et `-dlt` ;
 - les topics de nouvelle tentative utilisent des suffixes indexés (`payments.events-retry-0`, …), de sorte que les noms ne changent pas entre les redémarrages ;
 - `DomainException` et `InvalidEventException` sont exclues des nouvelles tentatives et vont directement au topic de messages en échec
   (`payments.events-dlt`) ;

@@ -115,7 +115,7 @@ class EventFlowIT extends IntegrationTest {
         var group = reserve("sp-2", "A", 1);
         pay("sp-2");
         awaitStatus(group, "HARD");
-        ((FaultySourcing) sourcing).failuresLeft.set(4);
+        ((FaultySourcing) sourcing).failuresLeft.set(7);
         var eventId = UUID.randomUUID();
         send("fulfillment.events", "sp-2", shortPick(eventId, "sp-2"));
         assertThat(deadLetter("fulfillment.events-dlt", eventId.toString())).isNotNull();

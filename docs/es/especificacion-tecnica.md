@@ -257,7 +257,8 @@ El sistema no afirma una entrega exactamente una vez de extremo a extremo.
 
 `@NonBlockingRetry` envuelve cada listener:
 
-- hasta 4 intentos (`oms.kafka.retry.attempts`), con backoff exponencial de 1 s a 30 s y jitter;
+- hasta 7 intentos (`oms.kafka.retry.attempts`), con backoff exponencial de 1 s a 30 s y jitter, alrededor de un minuto en total;
+- por tanto, cada topic de origen necesita los topics de reintento `-retry-0` a `-retry-5` y `-dlt`;
 - los topics de reintento usan sufijos con el índice (`payments.events-retry-0`, …), de modo que los nombres no cambian entre reinicios;
 - `DomainException` e `InvalidEventException` se excluyen de los reintentos e van directamente al topic de mensajes fallidos
   (`payments.events-dlt`);

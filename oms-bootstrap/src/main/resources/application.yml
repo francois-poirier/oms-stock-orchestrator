@@ -103,7 +103,8 @@ oms:
       inventory-source: inventory.source.events
       stock: oms.stock.events
     retry:
-      attempts: 4
+      # Waits of 1, 2, 4, 8, 16 and 30 s: about a minute, enough to ride out a database failover.
+      attempts: 7
       delay-ms: 1000
       max-delay-ms: 30000
       jitter-ms: 200
