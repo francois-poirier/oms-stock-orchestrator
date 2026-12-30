@@ -99,7 +99,7 @@ no se repitieron en esta prueba manual.
 
 ## No implementado
 
-- Asignación parcial, envío dividido y herramientas para reproducir mensajes fallidos.
+- Asignación parcial y envío dividido.
 - Limpieza de las tablas `outbox_events`, `processed_events` e `idempotency_keys`.
 - Manifiestos de Kubernetes, pipeline de CI, documentación OpenAPI y pruebas de carga.
 - Integración con Schema Registry y Pact Broker, y verificación del contrato en el proveedor.

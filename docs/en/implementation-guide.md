@@ -99,7 +99,7 @@ were not repeated in this manual run.
 
 ## Not implemented
 
-- Partial allocation, split fulfillment and dead-letter replay tooling.
+- Partial allocation and split fulfillment.
 - Cleanup of the `outbox_events`, `processed_events` and `idempotency_keys` tables.
 - Kubernetes manifests, the CI pipeline, OpenAPI documentation and load tests.
 - Schema Registry and Pact Broker integration, and provider-side pact verification.

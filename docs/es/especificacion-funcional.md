@@ -220,7 +220,7 @@ los nuevos, *(nuevo)*.
 - **FR-EVT-003** Un evento y sus cambios de negocio se tratan en una misma transacción local.
 - **FR-EVT-004** Los fallos reintentables usan topics de reintento no bloqueantes, con backoff exponencial y jitter.
 - **FR-EVT-005** Los eventos agotados o no válidos van a un topic de mensajes fallidos.
-- **FR-EVT-006** Los operadores pueden inspeccionar los mensajes fallidos. *(Las herramientas de reproducción aún no están construidas.)*
+- **FR-EVT-006** Los operadores pueden inspeccionar y reproducir los mensajes fallidos.
 - **FR-EVT-007** Los eventos de un mismo agregado usan una clave de partición estable.
 - **FR-EVT-008** Los consumidores toleran la entrega duplicada.
 - **FR-EVT-009** Los esquemas de eventos están versionados y son compatibles hacia atrás (ver la sección 8.4 de la especificación técnica).

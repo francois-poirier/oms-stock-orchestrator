@@ -26,6 +26,7 @@ class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/v1/reservations").hasAuthority("SCOPE_reservations:write")
                         .requestMatchers(HttpMethod.POST, "/api/v1/reservations/*/cancel")
                         .hasAuthority("SCOPE_reservations:cancel")
+                        .requestMatchers(HttpMethod.POST, "/actuator/deadletters/**").hasAuthority("SCOPE_oms:replay")
                         .requestMatchers("/actuator/**").hasAuthority("SCOPE_oms:operate")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> { })
