@@ -103,4 +103,4 @@ n'ont pas été rejoués dans cette exécution manuelle.
 - Manifestes Kubernetes, documentation OpenAPI et tests de charge.
 - Intégration avec Schema Registry et Pact Broker, et vérification du contrat côté fournisseur.
 - Limites de débit et de taille des requêtes, supposées appliquées par la passerelle API.
-- Injection de pannes pour les arrêts de Kafka, les pauses de CDC, les bascules de base de données et les arrêts de pods.
+- Injection de pannes pour l'arrêt de pods et pour un basculement réel de la base de données vers un réplica.

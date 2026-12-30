@@ -12,6 +12,13 @@ spring:
       # Virtual threads do not add database capacity: the pool is the real concurrency limit.
       maximum-pool-size: ${DB_POOL_SIZE:20}
       connection-timeout: 2000
+      data-source-properties:
+        # Seconds. Without it, a read from a database that has gone silent waits forever. Longer than the query timeout.
+        socketTimeout: 10
+  flyway:
+    # Naming the user gives migrations their own connection, without the socket timeout: they may run for longer.
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
   jdbc:
     template:
       query-timeout: 5s

@@ -495,6 +495,9 @@ Se ejecutan contra PostgreSQL 17, Kafka 4.1 y Redis 7 reales, con Testcontainers
 | `ReservationApiIT` | Contrato REST, códigos de estado, formato de problemas, repeticiones, ámbitos, validación. |
 | `ConcurrencyIT` | Una unidad frente a 100 compradores; un SKU muy demandado entre centros; peticiones idénticas simultáneas; checkouts de varias líneas en orden opuesto; pago frente a caducidad; cancelación frente a pago; varios trabajadores de caducidad; faltantes duplicados; correcciones de stock compitiendo con reservas. |
 | `EventFlowIT` | Pagos reentregados; rechazos; faltantes con topics de reintento; una saga terminada por el trabajo de recuperación; orden del inventario; mensajes fallidos; envoltorios de outbox; envío en cualquier orden. |
+| `KafkaOutageIT` | Reservas y readiness con el broker congelado; los consumidores se recuperan. |
+| `DatabaseOutageIT` | Una base de datos muda da 503 en tiempo acotado; una conexión cortada a mitad de transacción surte efecto una sola vez. |
+| `CdcOutageIT` | Los eventos escritos y purgados con Debezium en pausa se publican igualmente. |
 | `QuarantineIT` | Cada política y umbral de cuarentena, contra el SQL. |
 | `AvailabilityIT` | Reconstrucción y ordenación de la proyección; proyección alimentada por Kafka; orden de versiones; caída de Redis. |
 | `MaintenanceJobsIT` | Comportamiento del bloqueo de clúster de los trabajos de caducidad y de tiempo máximo. |

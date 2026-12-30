@@ -490,6 +490,9 @@ Run against real PostgreSQL 17, Kafka 4.1 and Redis 7 with Testcontainers (`mvn 
 | `ReservationApiIT` | REST contract, status codes, problem format, replay, scopes, validation. |
 | `ConcurrencyIT` | One unit under 100 buyers; a hot SKU across centers; simultaneous identical requests; opposite-order multi-line checkouts; payment versus expiration; cancellation versus payment; several expiry workers; duplicate short picks; stock corrections racing reservations. |
 | `EventFlowIT` | Redelivered payments; rejections; short picks through retry topics; a saga finished by the recovery job; inventory ordering; dead letters; outbox envelopes; shipment in either order. |
+| `KafkaOutageIT` | Reservations and readiness while the broker is frozen; consumers recover. |
+| `DatabaseOutageIT` | A silent database gives 503 in bounded time; a connection killed mid-transaction takes effect once. |
+| `CdcOutageIT` | Events written and purged while Debezium is paused are still published. |
 | `QuarantineIT` | Each quarantine policy and threshold, against the SQL. |
 | `AvailabilityIT` | Projection rebuild and ranking; Kafka-fed projection; version ordering; Redis outage. |
 | `MaintenanceJobsIT` | Cluster-lock behaviour of expiry and timeout jobs. |
