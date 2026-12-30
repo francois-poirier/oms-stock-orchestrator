@@ -7,6 +7,7 @@ import com.retail.oms.application.service.InventoryService;
 import com.retail.oms.application.service.LatePaymentService;
 import com.retail.oms.application.service.ReservationLifecycleService;
 import com.retail.oms.application.service.ReservationSettings;
+import com.retail.oms.application.service.RetentionService;
 import com.retail.oms.application.service.ShipmentService;
 import com.retail.oms.application.service.ShortPickService;
 import com.retail.oms.infrastructure.sourcing.SourcingProperties;
@@ -16,7 +17,8 @@ import org.springframework.context.annotation.Configuration;
 
 /** Assembles the framework-free use cases from the available adapters. */
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties({ReservationProperties.class, SourcingProperties.class})
+@EnableConfigurationProperties({ReservationProperties.class, SourcingProperties.class,
+        RetentionProperties.class})
 class UseCaseConfiguration {
 
     @Bean
@@ -75,6 +77,11 @@ class UseCaseConfiguration {
     InventoryService inventoryService(TransactionPort transactions, InventoryPort inventory, OutboxPort outbox,
                                       ProcessedEventPort processedEvents) {
         return new InventoryService(transactions, inventory, outbox, processedEvents);
+    }
+
+    @Bean
+    RetentionService retentionService(RetentionPort records, RetentionProperties properties) {
+        return new RetentionService(records, properties.outbox(), properties.processedEvents(), properties.batchSize());
     }
 
     @Bean

@@ -287,6 +287,8 @@ POST /actuator/deadletters/{topic}              # rejouer, 100 enregistrements a
 - Avant de rejouer un ancien événement, vérifiez qu'il s'applique encore : un `PaymentRejected` sans `reservationId`
   agit sur la dernière réservation SOFT de la commande.
 - Chaque rejeu est journalisé avec le sujet du jeton et compté dans `oms.events.dead_letter_replays`.
+- Un message en échec plus ancien que `oms.retention.processed-events` est refusé, car un rejeu antérieur peut ne plus
+  être mémorisé.
 
 ### 8.4 Enveloppe et versions des événements
 
@@ -530,6 +532,16 @@ contrôle de régression de performance sur les chemins d'allocation ; validatio
 Dans ce dépôt, seules les six premières sont configurées, dans
 `.github/workflows/ci.yml` ; les tests de contrat couvrent les schémas d'événements et le côté consommateur du Pact.
 
+### Conservation
+
+Un job horaire supprime les enregistrements techniques par lots, chacun validé séparément :
+
+| Table | Supprimé quand | Propriété |
+|---|---|---|
+| `outbox_events` | Âgé de 7 jours. Debezium lit le write-ahead log et ignore les suppressions. Sans archivage. | `oms.retention.outbox` |
+| `processed_events` | Âgé de 30 jours. Doit dépasser la rétention des topics consommés. | `oms.retention.processed-events` |
+| `idempotency_keys` | `expires_at` est dépassé. | `oms.reservation.idempotency-retention` |
+
 ## 21. Exploitation
 
 Des runbooks sont nécessaires pour :
@@ -552,7 +564,7 @@ Des runbooks sont nécessaires pour :
 |---|---|
 | Java 25 et Spring Boot 4.2 comme cible | Adopté. |
 | Disponibilité dans la même application Web MVC (pas WebFlux) | Adopté ; un service de lecture séparé reste une option pour des volumes de lecture très élevés. |
-| Rétention de l'outbox après CDC | Ouvert. Recommandation : archiver à 7 jours, puis supprimer. |
+| Archivage de l'outbox avant suppression | Ouvert. Les lignes sont supprimées à 7 jours sans archivage. |
 | Technologie des schémas d'événements | JSON Schema, compatibilité BACKWARD ; le registre sera choisi avec l'équipe plateforme. |
 | Quarantaine sur manquant | Décidé : `BY_REMAINING_STOCK` avec seuil 2. |
 | Récupération des paiements tardifs | Décidé : réserver de nouveau et, sans stock, escalader avec `LATE_PAYMENT_OOS`. |

@@ -447,7 +447,8 @@ Ce sont des propositions tant que les équipes responsables ne les ont pas confi
 - Inclure l'identifiant de corrélation dans les réponses, les journaux et les événements.
 - Ne pas stocker de données de carte de paiement.
 - Supprimer les données personnelles des journaux et de la télémétrie.
-- Appliquer des politiques de conservation aux registres métier, d'audit, de déduplication et de messages en échec (pas encore implémenté ; voir le guide d'implémentation).
+- Appliquer des politiques de conservation aux registres métier, d'audit, de déduplication et de messages en échec. Implémenté pour la déduplication ; les messages en échec suivent la rétention du topic fixée par la
+  plateforme, et les registres métier et d'audit ne sont pas encore couverts.
 
 ## 9. Critères d'acceptation
 

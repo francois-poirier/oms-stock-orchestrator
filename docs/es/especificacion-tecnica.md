@@ -286,6 +286,8 @@ POST /actuator/deadletters/{topic}              # reproducir, máximo 100 regist
 - Antes de reproducir un evento antiguo, comprueba que siga siendo aplicable: un `PaymentRejected` sin `reservationId`
   actúa sobre la última reserva SOFT del pedido.
 - Cada reproducción se registra en el log con el sujeto del token y se cuenta en `oms.events.dead_letter_replays`.
+- Se rechaza un mensaje fallido más antiguo que `oms.retention.processed-events`, porque puede que ya no se recuerde una
+  reproducción anterior.
 
 ### 8.4 Envoltorio y versiones de eventos
 
@@ -529,6 +531,16 @@ migraciones; comprobación de regresiones de rendimiento en las rutas de asignac
 En este repositorio solo están configuradas las seis primeras, en
 `.github/workflows/ci.yml`; las pruebas de contrato cubren los esquemas de eventos y el lado consumidor del Pact.
 
+### Retención
+
+Un job horario borra los registros técnicos por lotes, cada uno con su propio commit:
+
+| Tabla | Se borra cuando | Propiedad |
+|---|---|---|
+| `outbox_events` | Tiene 7 días. Debezium lee el write-ahead log e ignora los borrados. No se archivan. | `oms.retention.outbox` |
+| `processed_events` | Tiene 30 días. Debe superar la retención de los topics consumidos. | `oms.retention.processed-events` |
+| `idempotency_keys` | Ha pasado `expires_at`. | `oms.reservation.idempotency-retention` |
+
 ## 21. Operaciones
 
 Se necesitan runbooks para:
@@ -551,7 +563,7 @@ Se necesitan runbooks para:
 |---|---|
 | Java 25 y Spring Boot 4.2 como objetivo | Adoptado. |
 | Disponibilidad en la misma aplicación Web MVC (no WebFlux) | Adoptado; un servicio de lectura separado sigue siendo una opción para volúmenes de lectura muy altos. |
-| Retención del outbox tras CDC | Abierto. Recomendado: archivar a los 7 días y después borrar. |
+| Archivado del outbox antes de borrar | Abierto. Las filas se borran a los 7 días sin archivarse. |
 | Tecnología de esquemas de eventos | JSON Schema, con compatibilidad BACKWARD; el registro se elegirá con el equipo de plataforma. |
 | Cuarentena por faltante | Decidido: `BY_REMAINING_STOCK` con umbral 2. |
 | Recuperación de pagos tardíos | Decidido: volver a reservar y, si no hay stock, escalar con `LATE_PAYMENT_OOS`. |

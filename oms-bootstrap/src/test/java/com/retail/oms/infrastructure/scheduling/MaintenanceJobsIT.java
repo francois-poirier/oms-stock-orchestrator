@@ -47,4 +47,33 @@ class MaintenanceJobsIT extends IntegrationTest {
         assertThat(statusOf(group)).isEqualTo("ALLOCATION_TIMED_OUT");
         assertThat(events("FulfillmentException")).isEqualTo(1);
     }
+
+    @Test
+    void purgesOnlyRecordsPastTheirRetention() {
+        // More old events than one batch holds.
+        jdbc.sql("""
+                INSERT INTO outbox_events (event_id, aggregate_type, aggregate_id, event_type, event_version, payload,
+                    occurred_at, created_at)
+                SELECT gen_random_uuid(), 'stock', 'k', 'Old', 1, CAST('{}' AS jsonb), now(), now() - interval '8 days'
+                FROM generate_series(1, 5001)
+                UNION ALL SELECT gen_random_uuid(), 'stock', 'k', 'Recent', 1, CAST('{}' AS jsonb), now(), now() - interval '6 days'
+                """).update();
+        jdbc.sql("""
+                INSERT INTO processed_events (event_id, consumer_name, event_type, processed_at)
+                VALUES (gen_random_uuid(), 'c', 'Old', now() - interval '31 days'),
+                       (gen_random_uuid(), 'c', 'Recent', now() - interval '29 days')""").update();
+        jdbc.sql("""
+                INSERT INTO idempotency_keys (idempotency_key, operation, request_hash, expires_at)
+                VALUES ('expired', 'o', 'h', now() - interval '1 second'),
+                       ('live', 'o', 'h', now() + interval '1 hour')""").update();
+
+        jobs.purgeExpiredRecords();
+
+        assertThat(jdbc.sql("SELECT event_type FROM outbox_events").query(String.class).list())
+                .containsExactly("Recent");
+        assertThat(jdbc.sql("SELECT event_type FROM processed_events").query(String.class).list())
+                .containsExactly("Recent");
+        assertThat(jdbc.sql("SELECT idempotency_key FROM idempotency_keys").query(String.class).list())
+                .containsExactly("live");
+    }
 }

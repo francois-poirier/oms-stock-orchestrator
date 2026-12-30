@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "oms.availability.center-cache-ttl=0s",
         "oms.scheduling.expiry-interval=1h", "oms.scheduling.saga-recovery-interval=1h",
         "oms.scheduling.allocation-timeout-interval=1h",
-        "oms.scheduling.projection-rebuild-interval=1h"})
+        "oms.scheduling.projection-rebuild-interval=1h", "oms.scheduling.retention-interval=1h"})
 @AutoConfigureMockMvc
 @Import(ContainersConfiguration.class)
 public abstract class IntegrationTest {

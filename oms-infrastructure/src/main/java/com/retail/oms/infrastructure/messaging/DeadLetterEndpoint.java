@@ -19,6 +19,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -45,6 +46,7 @@ class DeadLetterEndpoint {
     private final Map<String, Consumer<String>> listeners = new LinkedHashMap<>();
     private final JsonMapper json;
     private final MeterRegistry metrics;
+    private final Duration deduplicationRetention;
 
     DeadLetterEndpoint(DeadLetterTopics topics, JsonMapper json, MeterRegistry metrics,
                        PaymentEventsListener payments, FulfillmentEventsListener fulfillment,
@@ -52,7 +54,9 @@ class DeadLetterEndpoint {
                        @Value("${oms.kafka.topics.payments}") String paymentsTopic,
                        @Value("${oms.kafka.topics.fulfillment}") String fulfillmentTopic,
                        @Value("${oms.kafka.topics.inventory-source}") String inventoryTopic,
-                       @Value("${oms.kafka.topics.stock}") String stockTopic) {
+                       @Value("${oms.kafka.topics.stock}") String stockTopic,
+                       @Value("${oms.retention.processed-events}") Duration deduplicationRetention) {
+        this.deduplicationRetention = deduplicationRetention;
         this.topics = topics;
         this.json = json;
         this.metrics = metrics;
@@ -136,6 +140,11 @@ class DeadLetterEndpoint {
 
     private Outcome replay(Consumer<String> listener, ConsumerRecord<String, String> record) {
         String eventId = field(record.value(), "eventId");
+        // An earlier successful replay may no longer be remembered, so the event could take effect twice.
+        if (Instant.ofEpochMilli(record.timestamp()).isBefore(Instant.now().minus(deduplicationRetention))) {
+            return new Outcome(record.offset(), eventId, Status.FAILED,
+                    "older than the retention of processed events, so it cannot be replayed safely");
+        }
         try {
             listener.accept(record.value());
             return new Outcome(record.offset(), eventId, Status.PROCESSED, null);
