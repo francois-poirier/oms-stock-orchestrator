@@ -442,7 +442,8 @@ They are proposals until the owning teams confirm them.
 - Put the correlation ID in responses, logs and events.
 - Do not store payment card data.
 - Redact personal data from logs and telemetry.
-- Apply retention policies to business, audit, deduplication and dead-letter records (not yet implemented; see the implementation guide).
+- Apply retention policies to business, audit, deduplication and dead-letter records. Implemented for deduplication records; dead letters follow the topic retention set by the
+  platform, and business and audit records are not yet covered.
 
 ## 9. Acceptance criteria
 

@@ -80,6 +80,14 @@ oms:
     saga-recovery-interval: 1m
     allocation-timeout-interval: 1h
     projection-rebuild-interval: 15m
+    retention-interval: 1h
+  retention:
+    # Published events. Debezium reads them from the write-ahead log and ignores deletes.
+    outbox: 7d
+    # Keep longer than the retention of the consumed topics: after this time a redelivered event takes effect again.
+    # Dead letters older than this cannot be replayed.
+    processed-events: 30d
+    batch-size: 5000
   kafka:
     create-topics: false
     topics:

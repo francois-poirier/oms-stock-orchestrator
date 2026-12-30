@@ -100,7 +100,6 @@ n'ont pas été rejoués dans cette exécution manuelle.
 ## Non implémenté
 
 - Allocation partielle et expédition fractionnée.
-- Nettoyage des tables `outbox_events`, `processed_events` et `idempotency_keys`.
 - Manifestes Kubernetes, documentation OpenAPI et tests de charge.
 - Intégration avec Schema Registry et Pact Broker, et vérification du contrat côté fournisseur.
 - Limites de débit et de taille des requêtes, supposées appliquées par la passerelle API.

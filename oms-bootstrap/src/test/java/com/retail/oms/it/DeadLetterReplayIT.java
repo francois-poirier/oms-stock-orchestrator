@@ -80,6 +80,18 @@ class DeadLetterReplayIT extends IntegrationTest {
     }
 
     @Test
+    void aDeadLetterOlderThanTheDeduplicationRetentionIsNotReplayed() throws Exception {
+        var id = UUID.randomUUID();
+        long old = System.currentTimeMillis() - Duration.ofDays(31).toMillis();
+        kafka.send("payments.events-dlt", 0, old, "dl-old",
+                event(id, "PaymentConfirmed", "{\"orderId\":\"dl-old\"}")).join();
+        var dead = deadLetter("payments.events", id.toString());
+
+        assertThat(replay("payments.events", dead)).contains("\"FAILED\"").contains("cannot be replayed safely");
+        assertThat(count("SELECT count(*) FROM processed_events")).isZero();
+    }
+
+    @Test
     void replayingNeedsItsOwnScope() throws Exception {
         String body = "{\"partition\":0,\"offset\":0}";
         mvc.perform(get("/actuator/deadletters")).andExpect(status().isUnauthorized());

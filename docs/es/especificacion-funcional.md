@@ -447,7 +447,8 @@ Son propuestas hasta que los equipos responsables las confirmen.
 - Incluir el identificador de correlación en las respuestas, los logs y los eventos.
 - No almacenar datos de tarjetas de pago.
 - Eliminar los datos personales de logs y telemetría.
-- Aplicar políticas de retención a los registros de negocio, auditoría, deduplicación y mensajes fallidos (aún no implementado; ver la guía de implementación).
+- Aplicar políticas de retención a los registros de negocio, auditoría, deduplicación y mensajes fallidos. Implementado para los registros de deduplicación; los mensajes fallidos siguen la retención del
+  topic que fije la plataforma, y los registros de negocio y auditoría aún no están cubiertos.
 
 ## 9. Criterios de aceptación
 

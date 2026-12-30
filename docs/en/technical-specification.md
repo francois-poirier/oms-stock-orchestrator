@@ -284,6 +284,8 @@ POST /actuator/deadletters/{topic}              # replay, at most 100 records (o
 - Check that an old event still applies before replaying it: a `PaymentRejected` without a `reservationId` acts on the
   latest SOFT reservation of the order.
 - Each replay is logged with the token subject and counted in `oms.events.dead_letter_replays`.
+- A dead letter older than `oms.retention.processed-events` is refused, because an earlier replay may no longer be
+  remembered.
 
 ### 8.4 Event envelope and versions
 
@@ -512,7 +514,7 @@ Not yet implemented: Kafka outage, CDC pause, database failover, pod termination
 
 - Schema changes are backward-compatible during rolling deployments.
 - Additive changes ship before code that uses them; destructive changes wait until old versions are gone.
-- Migrations are Flyway scripts. V1–V4 are included. V4 widens the status check and adds the late-payment table.
+- Migrations are Flyway scripts. V1–V5 are included. V4 widens the status check and adds the late-payment table.
 - Large-table migrations avoid long exclusive locks; indexes are created with the production volume in mind.
 - Event schemas follow the compatibility policy in section 8.4.
 
@@ -522,6 +524,16 @@ The pipeline runs, in order: compilation with Java 25; NullAway; unit tests; arc
 tests; static analysis; dependency and container vulnerability scanning; migration validation; performance regression
 checks on allocation paths; deployment manifest validation. Only the first six are configured in this repository, in
 `.github/workflows/ci.yml`; contract tests cover the event schemas and the consumer side of the Pact.
+
+### Retention
+
+An hourly job deletes technical records in batches, each committed on its own:
+
+| Table | Deleted when | Property |
+|---|---|---|
+| `outbox_events` | 7 days old. Debezium reads the write-ahead log and ignores deletes. They are not archived. | `oms.retention.outbox` |
+| `processed_events` | 30 days old. Must exceed the retention of the consumed topics. | `oms.retention.processed-events` |
+| `idempotency_keys` | Past `expires_at`. | `oms.reservation.idempotency-retention` |
 
 ## 21. Operations
 
@@ -545,7 +557,7 @@ Runbooks are required for:
 |---|---|
 | Java 25 and Spring Boot 4.2 as the target | Adopted. |
 | Availability in the same Web MVC application (not WebFlux) | Adopted; a separate read service remains an option for very high read volumes. |
-| Outbox retention after CDC | Open. Recommended: archive after 7 days, then delete. |
+| Outbox archive before deletion | Open. Rows are deleted after 7 days without being archived. |
 | Event schema technology | JSON Schema, with BACKWARD compatibility; registry to be chosen with the platform team. |
 | Short-pick quarantine | Decided: `BY_REMAINING_STOCK` with threshold 2. |
 | Late-payment recovery | Decided: re-reserve, then escalate with `LATE_PAYMENT_OOS`. |
