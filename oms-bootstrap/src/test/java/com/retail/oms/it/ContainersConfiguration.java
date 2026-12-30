@@ -29,7 +29,9 @@ class ContainersConfiguration {
     @Bean
     @ServiceConnection
     KafkaContainer kafka(Network network) {
-        return new KafkaContainer("apache/kafka:4.1.1").withNetwork(network).withListener("kafka:19092");
+        return new KafkaContainer("apache/kafka:4.1.1").withNetwork(network).withListener("kafka:19092")
+                // Tests write records dated in the past, which time-based retention would delete at any moment.
+                .withEnv("KAFKA_LOG_RETENTION_MS", "-1");
     }
 
     @Bean
